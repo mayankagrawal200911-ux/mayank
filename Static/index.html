@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nifty 50 Project</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eaf0f8;font-family:system-ui,Arial;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(560px,100%);background:#111c2e;border:1px solid #26364d;border-radius:22px;padding:25px;box-shadow:0 20px 60px #0005}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px} .logo{background:#193b4b;color:#58e0b2;border-radius:13px;padding:12px;font-size:24px}h1{font-size:24px;margin:0}small,.muted{color:#91a4bc}#status{font-size:13px;margin:8px 0 24px}.price{font-size:38px;font-weight:750;margin:4px 0 22px}.cards{display:grid;gap:12px}.card{background:#17263b;border-radius:14px;padding:18px;display:flex;justify-content:space-between;align-items:center}.card span{color:#9db0c8;font-size:13px}.signal{font-weight:800;font-size:20px}.up{color:#58e0b2}.down{color:#ff8b96}.neutral{color:#f4c86b}footer{margin-top:20px;font-size:12px;color:#7488a1}
+</style></head><body><main><header><div class="logo">↗</div><div><h1>Nifty 50 Project</h1><small>AI Market Prediction Engine</small></div></header>
+<div id="status">Connecting to market data…</div><div class="muted">Latest NIFTY 50 price</div><div id="price" class="price">—</div>
+<div class="cards"><div class="card"><div><span>1 MINUTE FORECAST</span><div class="signal" id="p1">Waiting</div></div><small>Short horizon</small></div>
+<div class="card"><div><span>2 MINUTE FORECAST</span><div class="signal" id="p2">Waiting</div></div><small>Short horizon</small></div>
+<div class="card"><div><span>5 MINUTE FORECAST</span><div class="signal" id="p5">Waiting</div></div><small>Short horizon</small></div></div>
+<footer>Forecasts are experimental, not financial advice. Market data requires valid provider credentials.</footer></main>
+<script>
+async function refresh(){try{let r=await fetch('/api/status');let d=await r.json();document.getElementById('status').textContent=d.connected?'● Live data connected · '+(d.updated||''):'○ Not connected · '+d.message;document.getElementById('status').style.color=d.connected?'#58e0b2':'#f4c86b';document.getElementById('price').textContent=d.price==null?'—':Number(d.price).toLocaleString('en-IN',{maximumFractionDigits:2});let p=d.predictions||{};[['p1',p['1m']],['p2',p['2m']],['p5',p['5m']]].forEach(([id,v])=>{let el=document.getElementById(id);el.textContent=v||'Unavailable';el.className='signal '+(v==='UP'?'up':v==='DOWN'?'down':'neutral')})}catch(e){document.getElementById('status').textContent='Backend unavailable'} }
+refresh();setInterval(refresh,5000);
+</script></body></html>
